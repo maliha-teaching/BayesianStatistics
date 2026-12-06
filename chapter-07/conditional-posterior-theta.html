@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full conditional of the mean vector (Section 7.2)</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+:root{
+  --bg:#ffffff; --ink:#1b2a2a; --muted:#587070; --teal:#008080; --tealdark:#005959;
+  --panel:#e0f2f1; --rule:#b9d8d6; --chip:#008080; --chipink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10191a; --ink:#e3eeee; --muted:#9bb5b5; --teal:#4fc3c3; --tealdark:#7fd6d6;
+    --panel:#17302f; --rule:#2c4a49; --chip:#4fc3c3; --chipink:#06201f;
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);background:var(--bg);font:17px/1.65 Georgia,"Times New Roman",serif}
+header{background:var(--teal);color:#fff;padding:1.1rem 1.5rem}
+header h1{margin:0;font-size:1.35rem;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:2rem;max-width:1180px;margin:0 auto;padding:1.5rem}
+main{min-width:0}
+main p{margin:.9rem 0;max-width:68ch}
+.model{border-left:4px solid var(--teal);padding:.2rem 1rem;margin:0 0 1.2rem;background:var(--panel)}
+.model b{color:var(--tealdark)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;margin:.7em 0!important}
+.chip{font:600 .8rem/1 system-ui,sans-serif;background:var(--chip);color:var(--chipink);border:0;border-radius:3px;padding:.4rem .6rem;cursor:pointer;margin:.2rem 0 .6rem}
+.chip[aria-expanded="true"]{outline:2px solid var(--tealdark);outline-offset:2px}
+.chip:focus-visible{outline:3px solid var(--tealdark);outline-offset:2px}
+.note{display:none;background:var(--panel);border-left:4px solid var(--teal);padding:.6rem 1rem;font-size:.95rem;line-height:1.55}
+.note h3{margin:.2rem 0 .5rem;font-size:1rem;color:var(--tealdark)}
+.note p{margin:.5rem 0}
+aside{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto}
+#panel .note{display:block}
+#empty{color:var(--muted);font:.9rem/1.5 system-ui,sans-serif;border:1px dashed var(--rule);padding:1rem}
+.inline-open{display:block}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:1rem}
+  aside{display:none}
+}
+@media print{
+  header{background:none;color:#000}
+  aside{display:none}.chip{display:none}
+  .note{display:block;break-inside:avoid}
+  .wrap{display:block}
+}
+</style>
+</head>
+<body>
+<header><h1>Full conditional of the mean vector \(\boldsymbol\theta\) (Section 7.2)</h1></header>
+
+<div class="wrap">
+<main>
+
+<p>Here \(\Sigma\) is treated as known, so we find the distribution of \(\boldsymbol\theta\) given the data and \(\Sigma\). Throughout, "constant" means free of \(\boldsymbol\theta\), and constants are absorbed into \(\propto\).</p>
+
+<div class="model">
+<b>Model.</b>
+$$\boldsymbol y_i\mid\boldsymbol\theta,\Sigma\overset{iid}{\sim}\text{MVN}_p(\boldsymbol\theta,\Sigma),\quad i=1,\dots,n,\qquad
+\boldsymbol\theta\sim\text{MVN}_p(\boldsymbol\mu_0,\Lambda_0).$$
+</div>
+
+<p><b>Proof.</b> By Bayes' rule the denominator does not involve \(\boldsymbol\theta\), so</p>
+$$p(\boldsymbol\theta\mid\boldsymbol y_{1:n},\Sigma)\;\propto\;p(\boldsymbol y_{1:n}\mid\boldsymbol\theta,\Sigma)\;p(\boldsymbol\theta). \tag{1}$$
+
+<p><b>Step 1: simplify the prior.</b> The prior density is</p>
+$$p(\boldsymbol\theta)=(2\pi)^{-p/2}|\Lambda_0|^{-1/2}\exp\Big\{-\tfrac12(\boldsymbol\theta-\boldsymbol\mu_0)^T\Lambda_0^{-1}(\boldsymbol\theta-\boldsymbol\mu_0)\Big\}.$$
+
+<p>Expanding the quadratic form gives</p>
+$$(\boldsymbol\theta-\boldsymbol\mu_0)^T\Lambda_0^{-1}(\boldsymbol\theta-\boldsymbol\mu_0)=\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\theta-2\,\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0+\underbrace{\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\mu_0}_{\text{constant}}.$$
+<button class="chip" data-note="n1" aria-expanded="false">Side note: expanding the prior quadratic form</button>
+
+<p>Dropping \((2\pi)^{-p/2}|\Lambda_0|^{-1/2}\) and the constant term,</p>
+$$p(\boldsymbol\theta)\;\propto\;\exp\Big\{-\tfrac12\Big[\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\theta-2\,\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0\Big]\Big\}. \tag{2}$$
+
+<div class="model">
+<b>The pattern (the trick).</b> Equation (2) is a \(\text{MVN}(\boldsymbol\mu_0,\Lambda_0)\) kernel, and it shows two things. The matrix in the quadratic term \(\boldsymbol\theta^T[\,\cdot\,]\boldsymbol\theta\) is the <b>inverse covariance</b>, \(\Lambda_0^{-1}\). The vector multiplying \(\boldsymbol\theta^T\) in the linear term is the <b>inverse covariance times the mean</b>, \(\Lambda_0^{-1}\boldsymbol\mu_0\). So for any kernel of this form,
+$$\exp\Big\{-\tfrac12\Big[\boldsymbol\theta^T\,\mathbf V^{-1}\,\boldsymbol\theta-2\,\boldsymbol\theta^T\,\mathbf V^{-1}\mathbf m\Big]\Big\}\;\Longrightarrow\;\boldsymbol\theta\sim\text{MVN}_p(\mathbf m,\;\mathbf V),$$
+that is, covariance \(\mathbf V=(\text{quadratic-term matrix})^{-1}\) and mean \(\mathbf m=\mathbf V\times(\text{linear-term vector})\).
+</div>
+
+<p><b>Step 2: simplify the likelihood.</b> By independence the joint density is a product, and a product of exponentials is the exponential of the sum. Dropping constants,</p>
+$$p(\boldsymbol y_{1:n}\mid\boldsymbol\theta,\Sigma)\;\propto\;\exp\Big\{-\tfrac12\sum_{i=1}^n(\boldsymbol y_i-\boldsymbol\theta)^T\Sigma^{-1}(\boldsymbol y_i-\boldsymbol\theta)\Big\}.$$
+
+<p>Each term of the sum expands as</p>
+$$(\boldsymbol y_i-\boldsymbol\theta)^T\Sigma^{-1}(\boldsymbol y_i-\boldsymbol\theta)=\boldsymbol y_i^T\Sigma^{-1}\boldsymbol y_i-2\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i+\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta.$$
+<button class="chip" data-note="n2" aria-expanded="false">Side note: expanding one term</button>
+
+<p>Summing over \(i=1,\dots,n\), and using \(\sum_i\boldsymbol y_i=n\bar{\boldsymbol y}\),</p>
+$$\sum_{i=1}^n(\boldsymbol y_i-\boldsymbol\theta)^T\Sigma^{-1}(\boldsymbol y_i-\boldsymbol\theta)=\text{const}-2n\,\boldsymbol\theta^T\Sigma^{-1}\bar{\boldsymbol y}+n\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta.$$
+<button class="chip" data-note="n3" aria-expanded="false">Side note: summing over i</button>
+
+<p>Therefore, dropping the constant,</p>
+$$p(\boldsymbol y_{1:n}\mid\boldsymbol\theta,\Sigma)\;\propto\;\exp\Big\{-\tfrac12\Big[n\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta-2\,\boldsymbol\theta^T\,n\Sigma^{-1}\bar{\boldsymbol y}\Big]\Big\}. \tag{3}$$
+
+<p><b>Step 3: combine.</b> Substituting (2) and (3) into (1), and using \(e^ue^v=e^{u+v}\),</p>
+$$p(\boldsymbol\theta\mid\boldsymbol y_{1:n},\Sigma)\;\propto\;\exp\Big\{-\tfrac12\Big[\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\theta+n\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta-2\,\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0-2\,\boldsymbol\theta^T\,n\Sigma^{-1}\bar{\boldsymbol y}\Big]\Big\}.$$
+
+<p>Matrix products distribute, so the quadratic terms and the linear terms can each be grouped:</p>
+$$p(\boldsymbol\theta\mid\boldsymbol y_{1:n},\Sigma)\;\propto\;\exp\Big\{-\tfrac12\Big[\boldsymbol\theta^T\big(\Lambda_0^{-1}+n\Sigma^{-1}\big)\boldsymbol\theta-2\,\boldsymbol\theta^T\big(\Lambda_0^{-1}\boldsymbol\mu_0+n\Sigma^{-1}\bar{\boldsymbol y}\big)\Big]\Big\}. \tag{4}$$
+
+<p><b>Step 4: apply the trick.</b> Equation (4) has the pattern above, with quadratic-term matrix \(\Lambda_0^{-1}+n\Sigma^{-1}\) and linear-term vector \(\Lambda_0^{-1}\boldsymbol\mu_0+n\Sigma^{-1}\bar{\boldsymbol y}\). The covariance is the inverse of the quadratic-term matrix:</p>
+$$\Lambda_n=\big(\Lambda_0^{-1}+n\Sigma^{-1}\big)^{-1}.$$
+
+<p>The mean is that covariance times the linear-term vector:</p>
+$$\boldsymbol\mu_n=\Lambda_n\big(\Lambda_0^{-1}\boldsymbol\mu_0+n\Sigma^{-1}\bar{\boldsymbol y}\big)=\big(\Lambda_0^{-1}+n\Sigma^{-1}\big)^{-1}\big(\Lambda_0^{-1}\boldsymbol\mu_0+n\Sigma^{-1}\bar{\boldsymbol y}\big).$$
+
+<p>Therefore</p>
+$$\boxed{\;\{\boldsymbol\theta\mid\boldsymbol y_1,\dots,\boldsymbol y_n,\Sigma\}\sim\text{MVN}_p(\boldsymbol\mu_n,\Lambda_n)\;}\qquad\blacksquare$$
+
+<!-- ===== Side notes (hidden; shown in side panel or inline) ===== -->
+<div class="note" id="n1">
+<h3>Expanding the prior quadratic form</h3>
+<p>Take the transpose of the difference and multiply out:</p>
+$$\begin{aligned}
+(\boldsymbol\theta-\boldsymbol\mu_0)^T\Lambda_0^{-1}(\boldsymbol\theta-\boldsymbol\mu_0)
+&=(\boldsymbol\theta^T-\boldsymbol\mu_0^T)\Lambda_0^{-1}(\boldsymbol\theta-\boldsymbol\mu_0)\\
+&=\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\theta-\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0-\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\theta+\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\mu_0 .
+\end{aligned}$$
+<p>The term \(\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\theta\) has size \((1\times p)(p\times p)(p\times1)=1\times1\), so it equals its own transpose:</p>
+$$\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\theta=(\boldsymbol\mu_0^T\Lambda_0^{-1}\boldsymbol\theta)^T=\boldsymbol\theta^T(\Lambda_0^{-1})^T\boldsymbol\mu_0=\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0 .$$
+<p>The last step uses \((XYZ)^T=Z^TY^TX^T\) and the symmetry of \(\Lambda_0^{-1}\). The two cross terms are therefore equal, and together they give \(-2\,\boldsymbol\theta^T\Lambda_0^{-1}\boldsymbol\mu_0\).</p>
+</div>
+
+<div class="note" id="n2">
+<h3>Expanding one term</h3>
+<p>Multiply out the transpose of the difference:</p>
+$$(\boldsymbol y_i-\boldsymbol\theta)^T\Sigma^{-1}(\boldsymbol y_i-\boldsymbol\theta)=\boldsymbol y_i^T\Sigma^{-1}\boldsymbol y_i-\boldsymbol y_i^T\Sigma^{-1}\boldsymbol\theta-\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i+\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta .$$
+<p>The term \(\boldsymbol y_i^T\Sigma^{-1}\boldsymbol\theta\) is \(1\times1\), so it equals its own transpose. Since \(\Sigma^{-1}\) is symmetric,</p>
+$$\boldsymbol y_i^T\Sigma^{-1}\boldsymbol\theta=(\boldsymbol y_i^T\Sigma^{-1}\boldsymbol\theta)^T=\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i .$$
+<p>The two cross terms are equal and combine into \(-2\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i\).</p>
+</div>
+
+<div class="note" id="n3">
+<h3>Summing over \(i\)</h3>
+<p>The sum is linear, so each of the three pieces is summed separately:</p>
+$$\sum_{i=1}^n(\boldsymbol y_i-\boldsymbol\theta)^T\Sigma^{-1}(\boldsymbol y_i-\boldsymbol\theta)=\sum_{i=1}^n\boldsymbol y_i^T\Sigma^{-1}\boldsymbol y_i-2\sum_{i=1}^n\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i+\sum_{i=1}^n\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta .$$
+<p>The first sum does not involve \(\boldsymbol\theta\), so it is a constant. In the second, \(\boldsymbol\theta^T\Sigma^{-1}\) does not depend on \(i\), so it comes out of the sum, and \(\sum_i\boldsymbol y_i=n\bar{\boldsymbol y}\):</p>
+$$\sum_{i=1}^n\boldsymbol\theta^T\Sigma^{-1}\boldsymbol y_i=\boldsymbol\theta^T\Sigma^{-1}\sum_{i=1}^n\boldsymbol y_i=n\,\boldsymbol\theta^T\Sigma^{-1}\bar{\boldsymbol y}.$$
+<p>In the third, the summand does not depend on \(i\), so the sum is \(n\) times it:</p>
+$$\sum_{i=1}^n\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta=n\,\boldsymbol\theta^T\Sigma^{-1}\boldsymbol\theta .$$
+</div>
+
+</main>
+
+<aside aria-live="polite">
+  <div id="empty">Click a "Side note" button to see the working here.</div>
+  <div id="panel"></div>
+</aside>
+</div>
+
+<script>
+(function(){
+  var wide = window.matchMedia('(min-width: 901px)');
+  var chips = document.querySelectorAll('.chip');
+  var panel = document.getElementById('panel');
+  var empty = document.getElementById('empty');
+  var openId = null;
+
+  function closeAll(){
+    chips.forEach(function(c){ c.setAttribute('aria-expanded','false'); });
+    document.querySelectorAll('.note.inline-open').forEach(function(n){ n.classList.remove('inline-open'); });
+    panel.innerHTML = ''; empty.style.display = 'block';
+    openId = null;
+  }
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var id = chip.dataset.note;
+      var wasOpen = (openId === id);
+      closeAll();
+      if (wasOpen) return;
+      var note = document.getElementById(id);
+      chip.setAttribute('aria-expanded','true');
+      openId = id;
+      if (wide.matches){
+        panel.appendChild(note.cloneNode(true));
+        empty.style.display = 'none';
+      } else {
+        chip.insertAdjacentElement('afterend', note);
+        note.classList.add('inline-open');
+      }
+    });
+  });
+  wide.addEventListener('change', closeAll);
+})();
+</script>
+</body>
+</html>
